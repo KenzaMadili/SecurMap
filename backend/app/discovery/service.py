@@ -1,7 +1,8 @@
 from dataclasses import dataclass, field
 from typing import Callable
 from uuid import UUID, uuid4
-
+from app.discovery.shodan import normalize_shodan
+from app.discovery.shodan_client import fetch_shodan_dns
 from app.discovery.crtsh import normalize_crtsh
 from app.discovery.crtsh_client import SourceError, fetch_crtsh
 from app.discovery.models import Target
@@ -19,7 +20,15 @@ def _crtsh_fetcher(target: Target, scan_id: UUID):
     )
 
 
-DEFAULT_FETCHERS: dict[str, Fetcher] = {"crt_sh": _crtsh_fetcher}
+def _shodan_fetcher(target: Target, scan_id: UUID):
+    records = fetch_shodan_dns(target.root_domain)
+    return normalize_shodan(records, target.root_domain, target.organization_id, scan_id)
+
+
+DEFAULT_FETCHERS: dict[str, Fetcher] = {
+    "crt_sh": _crtsh_fetcher,
+    "shodan": _shodan_fetcher,
+}
 
 
 @dataclass

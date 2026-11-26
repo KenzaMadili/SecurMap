@@ -57,7 +57,13 @@ def test_one_failing_source_gives_partial():
 
 
 def test_unsupported_source_is_reported():
-    result = discover(TARGET, ["shodan"], uuid4())
-    assert result.sources_failed == {"shodan": "source non supportée"}
+    result = discover(TARGET, ["censys"], uuid4())
+    assert result.sources_failed == {"censys": "source non supportée"}
     assert result.status == "failed"
     assert result.assets == []
+
+def test_shodan_is_registered_but_fails_cleanly_without_key(monkeypatch):
+    monkeypatch.delenv("SHODAN_API_KEY", raising=False)
+    result = discover(TARGET, ["shodan"], uuid4())
+    assert "absente" in result.sources_failed["shodan"]
+    assert result.status == "failed"
