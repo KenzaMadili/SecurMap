@@ -67,3 +67,14 @@ def test_shodan_is_registered_but_fails_cleanly_without_key(monkeypatch):
     result = discover(TARGET, ["shodan"], uuid4())
     assert "absente" in result.sources_failed["shodan"]
     assert result.status == "failed"
+
+def test_amass_is_registered_and_failure_is_reported(monkeypatch):
+    from app.discovery import service
+
+    def boom(domain):
+        raise SourceError("Docker introuvable")
+
+    monkeypatch.setattr(service, "fetch_amass", boom)
+    result = discover(TARGET, ["amass"], uuid4())
+    assert "Docker" in result.sources_failed["amass"]
+    assert result.status == "failed"

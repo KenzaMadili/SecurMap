@@ -9,6 +9,8 @@ from app.discovery.models import Target
 from app.discovery.scope import apply_scope
 from app.schemas.asset import Asset
 from app.schemas.observation import Observation
+from app.discovery.amass import normalize_amass
+from app.discovery.amass_client import fetch_amass
 
 Fetcher = Callable[[Target, UUID], tuple[list[Asset], list[Observation]]]
 
@@ -24,10 +26,14 @@ def _shodan_fetcher(target: Target, scan_id: UUID):
     records = fetch_shodan_dns(target.root_domain)
     return normalize_shodan(records, target.root_domain, target.organization_id, scan_id)
 
+def _amass_fetcher(target: Target, scan_id: UUID):
+    text = fetch_amass(target.root_domain)
+    return normalize_amass(text, target.root_domain, target.organization_id, scan_id)
 
 DEFAULT_FETCHERS: dict[str, Fetcher] = {
     "crt_sh": _crtsh_fetcher,
     "shodan": _shodan_fetcher,
+    "amass": _amass_fetcher,
 }
 
 
